@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Assistente SCE — FCHABXML v1.13</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;color:#1a202c;background:#f0f2f5;min-height:100vh}
+:root{--navy:#1B3A5C;--navy2:#2d5f96;--accent:#d97706;--green:#059669;--red:#dc2626;--border:#dde1e8;--bg:#f0f2f5;--card:#ffffff;--muted:#6b7280}
+
+/* HEADER */
+.hdr{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px}
+.hdr-logo{background:var(--accent);color:#fff;font-weight:700;font-size:12px;padding:5px 10px;border-radius:6px;letter-spacing:.5px}
+.hdr h1{font-size:15px;font-weight:600}
+.hdr small{color:rgba(255,255,255,.6);font-size:11px;display:block;margin-top:1px}
+.hdr-right{margin-left:auto;display:flex;gap:8px}
+.hdr-btn{padding:7px 14px;border-radius:7px;border:none;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-xml{background:var(--green);color:#fff}
+.btn-ai-toggle{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn-ai-toggle.on{background:var(--accent);border-color:var(--accent)}
+
+/* MAIN LAYOUT */
+.layout{display:flex;min-height:calc(100vh - 52px)}
+
+/* SIDEBAR */
+.sidebar{width:220px;background:#fff;border-right:1px solid var(--border);padding:12px 0;flex-shrink:0}
+.prog-wrap{padding:8px 14px 12px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.prog-label{font-size:11px;color:var(--muted);margin-bottom:5px}
+.prog-bar{height:4px;background:#e5e7eb;border-radius:3px}
+.prog-fill{height:100%;background:var(--navy2);border-radius:3px;transition:width .3s}
+.prog-pct{font-size:11px;color:var(--navy2);font-weight:600;margin-top:3px}
+.nav-item{padding:7px 14px;cursor:pointer;border-left:3px solid transparent;display:flex;align-items:center;gap:9px;font-size:12px;color:#374151;transition:all .12s;line-height:1.3}
+.nav-item:hover{background:#f8f9fb}
+.nav-item.active{border-left-color:var(--navy);background:#EEF3FF;color:var(--navy);font-weight:500}
+.nav-item.done .nav-dot{background:var(--green)!important;color:#fff!important}
+.nav-dot{width:20px;height:20px;border-radius:50%;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;color:#6b7280}
+.nav-item.active .nav-dot{background:var(--navy);color:#fff}
+
+/* CONTENT */
+.content{flex:1;padding:20px;overflow-x:hidden}
+.sec-head{margin-bottom:18px}
+.sec-head h2{font-size:18px;font-weight:600;color:var(--navy)}
+.sec-head p{color:var(--muted);font-size:12px;margin-top:2px}
+
+/* CARD */
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:18px;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* FIELDS */
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.span2{grid-column:span 2}
+.field.full{grid-column:1/-1}
+label{font-size:11px;font-weight:500;color:var(--muted)}
+label .req{color:var(--red)}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=email],select,textarea{
+  width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:7px;
+  font-size:13px;font-family:inherit;color:#1a202c;background:#fff;transition:border .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy2);box-shadow:0 0 0 3px rgba(45,95,150,.1)}
+textarea{resize:vertical;min-height:72px}
+select{cursor:pointer}
+.hint{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* TOGGLES */
+.tog{display:flex;gap:6px;flex-wrap:wrap}
+.tog-btn{padding:5px 13px;border:1px solid var(--border);border-radius:7px;background:#fff;font-size:12px;cursor:pointer;transition:all .12s;font-family:inherit;color:#374151}
+.tog-btn.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#f8f9fb;padding:7px 8px;text-align:left;font-weight:500;color:var(--muted);font-size:11px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:5px 6px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+td input,td select{padding:4px 7px;border:1px solid transparent;border-radius:6px;font-size:12px;width:100%;background:transparent;font-family:inherit}
+td input:focus,td select:focus{border-color:var(--navy2);background:#fff}
+.btn-add{margin-top:10px;padding:6px 13px;background:#fff;border:1px dashed var(--navy2);border-radius:7px;color:var(--navy2);font-size:12px;cursor:pointer;font-family:inherit}
+.btn-add:hover{background:#EEF3FF}
+.btn-del{padding:3px 8px;background:#fff;border:1px solid #fca5a5;border-radius:5px;color:var(--red);cursor:pointer;font-size:11px;font-family:inherit}
+
+/* NAV BUTTONS */
+.nav-btns{background:#fff;border-top:1px solid var(--border);padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:none;transition:all .15s}
+.btn-prev{background:#fff;border:1px solid var(--border);color:#374151}
+.btn-prev:hover{background:#f8f9fb}
+.btn-next{background:var(--navy);color:#fff}
+.btn-next:hover{background:var(--navy2)}
+.btn-finish{background:var(--green);color:#fff}
+.step-info{font-size:12px;color:var(--muted)}
+
+/* AI PANEL */
+.ai-wrap{width:0;overflow:hidden;transition:width .25s;flex-shrink:0}
+.ai-wrap.open{width:320px}
+.ai-panel{width:320px;background:#fff;border-left:1px solid var(--border);display:flex;flex-direction:column;height:calc(100vh - 52px);position:sticky;top:0}
+.ai-head{padding:14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.ai-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ai-head-txt h3{font-size:13px;font-weight:600;color:var(--navy)}
+.ai-head-txt p{font-size:11px;color:var(--muted)}
+.ai-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:100%;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.5}
+.msg.user{background:var(--navy);color:#fff;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.msg.ai{background:#f3f4f6;color:#1a202c;align-self:flex-start;border-radius:10px 10px 10px 2px}
+.msg.ai.loading{color:var(--muted);font-style:italic}
+.ai-input-wrap{padding:10px;border-top:1px solid var(--border);display:flex;gap:8px}
+.ai-input-wrap input{flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit}
+.ai-input-wrap input:focus{outline:none;border-color:var(--navy2)}
+.ai-send{padding:8px 14px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit}
+.ai-send:hover{background:var(--navy2)}
+.ai-send:disabled{opacity:.5;cursor:not-allowed}
+
+/* XML MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:12px;padding:0;width:700px;max-width:95vw;max-height:85vh;display:flex;flex-direction:column}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:15px;font-weight:600;color:var(--navy)}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--muted);line-height:1}
+.modal-body{flex:1;overflow:auto;padding:0}
+.modal-body pre{padding:16px;font-size:12px;font-family:monospace;white-space:pre-wrap;color:#374151;background:#f8f9fb;line-height:1.6}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.btn-copy{padding:8px 18px;background:var(--navy);color:#fff;border:none;border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-dl{padding:8px 18px;background:var(--green);color:#fff;border:none;border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-close-modal{padding:8px 18px;background:#fff;border:1px solid var(--border);border-radius:7px;font-size:13px;cursor:pointer;font-family:inherit}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;margin-left:6px}
+.badge-new{background:#dbeafe;color:#1e40af}
+.badge-exist{background:#dcfce7;color:#166534}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <span class="hdr-logo">SCE</span>
+  <div>
+    <h1>Assistente de Preenchimento FCHABXML</h1>
+    <small>Decreto-Lei n.º 101-D/2020 · Versão 1.13 · Edifícios de Habitação</small>
+  </div>
+  <div class="hdr-right">
+    <button class="hdr-btn btn-xml" onclick="showXML()">⬇ Exportar XML</button>
+    <button class="hdr-btn btn-ai-toggle" id="aiToggle" onclick="toggleAI()">✦ Assistente IA</button>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="prog-wrap">
+    <div class="prog-label">Progresso do preenchimento</div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="prog-pct" id="progPct">0%</div>
+  </div>
+  <div id="sidebarNav"></div>
+</div>
+
+<!-- CONTENT -->
+<div class="content" id="mainContent">
+  <div id="sectionContent"></div>
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="prevSection()" id="btnPrev">← Anterior</button>
+    <span class="step-info" id="stepInfo"></span>
+    <button class="btn btn-next" onclick="nextSection()" id="btnNext">Próximo →</button>
+  </div>
+</div>
+
+<!-- AI PANEL -->
+<div class="ai-wrap" id="aiWrap">
+  <div class="ai-panel">
+    <div class="ai-head">
+      <div class="ai-icon">✦</div>
+      <div class="ai-head-txt">
+        <h3>Assistente SCE</h3>
+        <p>Tire dúvidas sobre o preenchimento</p>
+      </div>
+    </div>
+    <div class="ai-msgs" id="aiMsgs">
+      <div class="msg ai">Olá! Sou o assistente especializado no preenchimento da Folha de Cálculo SCE (FCHABXML v1.13) para certificação energética de habitações. Pode perguntar-me qualquer coisa sobre os campos do formulário, regulamentação REH, ou boas práticas de preenchimento.</div>
+    </div>
+    <div class="ai-input-wrap">
+      <input type="text" id="aiInput" placeholder="Escreva a sua dúvida..." onkeydown="if(event.key==='Enter')sendAI()">
+      <button class="ai-send" id="aiSend" onclick="sendAI()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /layout -->
+
+<!-- XML MODAL -->
+<div class="modal-bg" id="xmlModal" style="display:none">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Exportação XML — FCHABXML v1.13</h3>
+      <button class="modal-close" onclick="document.getElementById('xmlModal').style.display='none'">×</button>
+    </div>
+    <div class="modal-body"><pre id="xmlContent"></pre></div>
+    <div class="modal-foot">
+      <button class="btn-copy" onclick="copyXML()">Copiar XML</button>
+      <button class="btn-dl" onclick="downloadXML()">⬇ Descarregar .xml</button>
+      <button class="btn-close-modal" onclick="document.getElementById('xmlModal').style.display='none'">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let cur = 0;
+let aiOpen = false;
+const D = {}; // form data store
+
+// ─── SECTIONS ─────────────────────────────────────────────────────────────────
+const SECS = [
+  {
+    id:'perito', title:'Perito Qualificado',
+    desc:'Identificação do perito que emite o certificado energético.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Dados do Perito Qualificado</div>
+      <div class="fields">
+        ${f('perito_nome','Nome completo do perito','text','',true)}
+        ${f('perito_num','Nº de utilizador ADENE','text','')}
+        ${f('perito_nif','NIF do perito','text','')}
+        ${f('perito_email','Email profissional','email','')}
+        ${f('perito_tel','Telefone','text','')}
+        ${f('perito_ordem','Ordem profissional','select','',false,[
+          'Ordem dos Engenheiros (OE)',
+          'Ordem dos Arquitectos (OA)',
+          'Ordem dos Engenheiros Técnicos (OET)',
+          'Associação Nacional de Técnicos de Arquitectura',
+          'Outro'
+        ])}
+        ${f('perito_num_ordem','Nº de membro da ordem','text','')}
+        ${f('perito_empresa','Empresa / Entidade onde exerce','text','','',true)}
+      </div>
+    </div>`
+  },
+  {
+    id:'geo', title:'Identificação Geográfica',
+    desc:'Localização do edifício ou fração a certificar.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Endereço do Edifício / Fração</div>
+      <div class="fields">
+        ${f('geo_cp','Código Postal (XXXX)','text','',true)}
+        ${f('geo_cp_ext','Extensão CP (XXX)','text','')}
+        ${f('geo_concelho','Concelho (auto-preenchido pelo CP)','text','')}
+        ${f('geo_arteria','Artéria / Rua / Avenida','text','','Ex: Rua das Flores',true)}
+      </div>
+      <div style="margin-top:14px">
+        ${tog('geo_porta_ap','Aplicável nº de porta?',['Sim','Não'],'Não')}
+      </div>
+      <div class="fields" style="margin-top:12px">
+        ${f('geo_porta','Nº de porta','text','')}
+      </div>
+      <div style="margin-top:10px">
+        ${tog('geo_aloj_ap','Aplicável alojamento?',['Sim','Não'],'Não')}
+      </div>
+      <div class="fields" style="margin-top:12px">
+        ${f('geo_aloj','Alojamento','text','')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Coordenadas Geográficas</div>
+      <div class="fields">
+        ${f('geo_lat','Latitude (graus decimais)','number','','Ex: 41.13')}
+        ${f('geo_lon','Longitude (graus decimais)','number','','Ex: -8.12')}
+      </div>
+      <div class="hint">Use coordenadas WGS84. Podem ser obtidas no Google Maps ou no Portal do Cartógrafo.</div>
+    </div>`
+  },
+  {
+    id:'emissao', title:'Natureza da Emissão',
+    desc:'Tipo de certificado e contexto de emissão.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Tipo e Contexto</div>
+      <div class="fields">
+        ${f('em_data_lic','Data de início do processo de licenciamento','date','')}
+        ${f('em_tipo','Tipo de certificado','select','',false,[
+          'Existente — pré-2006','Existente — pós-2006','Novo'])}
+        ${f('em_contexto','Contexto do certificado','select','',false,[
+          'Habitação unifamiliar','Habitação multifamiliar — fração',
+          'Habitação multifamiliar — edifício'])}
+        ${f('em_motivo','Motivo da emissão','select','',true,[
+          '1 — Construção nova',
+          '2 — Venda de edifício/fração existente',
+          '3 — Arrendamento de edifício/fração existente',
+          '4 — Grande intervenção de reabilitação',
+          '5 — Novo titular de CE válido',
+          '6 — Construção nova para arrendamento',
+          '7 — Outros'])}
+        ${f('em_enquadramento','Definição do enquadramento','select','',false,[
+          'Edifício sujeito ao REH (após 2013)',
+          'Edifício sujeito ao RCCTE (2007-2013)',
+          'Edifício sujeito ao RGEU (anterior a 2007)',
+          'Grande intervenção de reabilitação'])}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Certificado anterior</div>
+      <div class="fields">
+        ${f('em_ce_anterior','Código do certificado energético anterior (se existir)','text','')}
+      </div>
+    </div>`
+  },
+  {
+    id:'imovel', title:'Identificação do Imóvel',
+    desc:'Tipo e características gerais do imóvel.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Classificação do Imóvel</div>
+      <div class="fields">
+        ${f('im_tipo','Tipo de imóvel','select','',true,['Edifício','Fração autónoma'])}
+        ${f('im_tipo_fracao','Tipo de fração','select','',false,[
+          'Habitação','Comércio/Serviços','Outro'])}
+        ${f('im_nome','Nome do empreendimento / Designação comercial','text','','',false,true)}
+      </div>
+      <div style="margin-top:14px;display:flex;gap:24px;flex-wrap:wrap">
+        ${tog('im_entidade_pub','Ocupado por entidade pública?',['Sim','Não'],'Não')}
+        ${tog('im_hab_social','Habitação social?',['Sim','Não'],'Não')}
+      </div>
+      <div class="fields" style="margin-top:14px">
+        ${f('im_nome_entidade','Nome da entidade pública (se aplicável)','text','')}
+      </div>
+    </div>`
+  },
+  {
+    id:'registral', title:'Identificação Registral',
+    desc:'Dados da Conservatória do Registo Predial.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Registo Predial</div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:14px">
+        ${tog('reg_omissa','Conservatória omissa?',['Sim','Não'],'Sim')}
+        ${tog('reg_unica','Conservatória única?',['Sim','Não'],'Não')}
+      </div>
+      <div class="fields">
+        ${f('reg_num_conserv','Número da conservatória','text','')}
+        ${f('reg_conserv','Conservatória do Registo Predial de','text','','Ex: Lisboa')}
+        ${f('reg_sob_num','Sob o nº','text','')}
+        ${f('reg_fracao_desc','Descrição da fração (se aplicável)','text','')}
+      </div>
+    </div>`
+  },
+  {
+    id:'fiscal', title:'Identificação Fiscal',
+    desc:'Caderneta predial urbana.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Caderneta Predial</div>
+      <div class="fields">
+        ${f('fis_freguesia','Freguesia','text','',true)}
+        ${f('fis_cod_freg','Código da freguesia','text','','6 dígitos')}
+        ${f('fis_artigo','Nº do artigo matricial','text','',true)}
+        ${f('fis_fracao','Fração (se edifício em regime de propriedade horizontal)','text','')}
+      </div>
+    </div>`
+  },
+  {
+    id:'municipal', title:'Identificação Municipal',
+    desc:'Processo municipal e alvará de construção.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Processo Municipal</div>
+      <div style="margin-bottom:12px">${tog('mun_proc_ap','Aplicável Nº do processo municipal?',['Sim','Não'],'Não')}</div>
+      <div class="fields">
+        ${f('mun_proc_num','Nº do processo municipal','text','')}
+        ${f('mun_proc_data','Data de registo','date','')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Alvará / Autorização de Construção</div>
+      <div style="margin-bottom:12px">${tog('mun_alv_ap','Aplicável Nº de alvará/autorização?',['Sim','Não'],'Não')}</div>
+      <div class="fields">
+        ${f('mun_alv_num','Nº de alvará / autorização de construção','text','')}
+        ${f('mun_alv_data','Data do alvará / autorização','date','')}
+      </div>
+    </div>`
+  },
+  {
+    id:'prop', title:'Proprietário',
+    desc:'Dados do proprietário do imóvel.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Dados Pessoais</div>
+      <div style="margin-bottom:12px">${tog('prop_estrangeiro','Proprietário estrangeiro?',['Sim','Não'],'Não')}</div>
+      <div class="fields">
+        ${f('prop_nome','Nome completo','text','',true)}
+        ${f('prop_nif','NIF / número de identificação fiscal','text','')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Morada (se diferente do imóvel)</div>
+      <div class="fields">
+        ${f('prop_arteria','Artéria / Rua','text','')}
+        ${f('prop_cp','Código postal','text','')}
+        ${f('prop_cp_ext','Extensão CP','text','')}
+        ${f('prop_porta','Nº de porta','text','')}
+        ${f('prop_aloj','Alojamento','text','')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Contactos</div>
+      <div class="fields">
+        ${f('prop_tel','Telefone','text','')}
+        ${f('prop_email','E-mail','email','','Obrigatório para faturação')}
+      </div>
+      <div style="margin-top:10px">${tog('prop_sem_email','Não dispõe de e-mail',['Sim','Não'],'Não')}</div>
+    </div>`
+  },
+  {
+    id:'tecnico_proj', title:'Técnico — Projeto',
+    desc:'Técnico responsável pelo projeto de arquitetura/engenharia.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Responsável pelo Projeto</div>
+      <div class="fields">
+        ${f('tproj_nome','Nome do técnico','text','')}
+        ${f('tproj_ordem','Ordem profissional','select','',false,[
+          'Ordem dos Engenheiros (OE)',
+          'Ordem dos Arquitectos (OA)',
+          'Ordem dos Engenheiros Técnicos (OET)',
+          'Não aplicável'])}
+        ${f('tproj_num','Nº de membro','text','')}
+        ${f('tproj_empresa','Empresa onde interveio no projeto','text','','',false,true)}
+      </div>
+    </div>`
+  },
+  {
+    id:'tecnico_obra', title:'Técnico — Obra',
+    desc:'Técnico responsável pela direção de obra.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Responsável pela Obra</div>
+      <div class="fields">
+        ${f('tobra_nome','Nome do técnico','text','')}
+        ${f('tobra_ordem','Ordem profissional','select','',false,[
+          'Ordem dos Engenheiros (OE)',
+          'Ordem dos Arquitectos (OA)',
+          'Ordem dos Engenheiros Técnicos (OET)',
+          'Não aplicável'])}
+        ${f('tobra_num','Nº de membro','text','')}
+        ${f('tobra_empresa','Empresa onde interveio na obra','text','','',false,true)}
+      </div>
+    </div>`
+  },
+  {
+    id:'visita', title:'Visita ao Local',
+    desc:'Dados da visita de inspeção realizada pelo perito.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Dados da Visita</div>
+      <div class="fields">
+        ${f('vis_data','Data da visita','date','',true)}
+        ${f('vis_hi','Hora de início','time','')}
+        ${f('vis_hf','Hora de fim','time','')}
+        ${f('vis_id','ID da declaração de visita (ADENE)','text','')}
+      </div>
+      <div style="margin-top:14px">${tog('vis_acomp','Perito acompanhado na visita?',['Sim','Não'],'Não')}</div>
+    </div>`
+  },
+  {
+    id:'caract_edif', title:'Características do Edifício',
+    desc:'Localização e dados gerais do edifício.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Localização Geográfica do Edifício</div>
+      <div class="fields">
+        ${f('ed_alt','Altitude (m)','number','')}
+        ${f('ed_dist_costa','Distância à costa','select','',false,[
+          'Inferior a 5 km','Entre 5 km e 10 km','Superior a 10 km'])}
+        ${f('ed_situacao','Edifício situado','select','',false,[
+          'Interior','Litoral','Montanha'])}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Dados Construtivos</div>
+      <div style="margin-bottom:12px">${tog('ed_ano_conh','Ano de construção conhecido?',['Sim','Não'],'Não')}</div>
+      <div class="fields">
+        ${f('ed_ano','Ano de construção','number','')}
+        ${f('ed_periodo','Período de construção','select','',false,[
+          'Anterior a 1960','1960–1990','1991–2006','2007–2016','2017 ou posterior'])}
+        ${f('ed_utilizacao','Tipo de utilização','select','',false,[
+          'Habitação unifamiliar','Habitação multifamiliar'])}
+        ${f('ed_pisos','Nº total de pisos do edifício','number','')}
+      </div>
+      <div style="margin-top:14px;display:flex;gap:24px;flex-wrap:wrap">
+        ${tog('ed_elevador','Possui elevador?',['Sim','Não'],'Não')}
+        ${tog('ed_carregamento','Ponto de carregamento elétrico?',['Sim','Não'],'Não')}
+      </div>
+      <div class="fields" style="margin-top:12px">
+        ${f('ed_tipo_carregamento','Tipo de ponto de carregamento','select','',false,[
+          'Modo 1','Modo 2','Modo 3','Modo 4','Não aplicável'])}
+      </div>
+    </div>`
+  },
+  {
+    id:'caract_fracao', title:'Características da Fração',
+    desc:'Dimensões e tipologia da fração autónoma.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Dimensões</div>
+      <div class="fields">
+        ${f('fr_area','Área útil de pavimento (m²)','number','',true)}
+        ${f('fr_pe_direito','Pé-direito médio ponderado (m)','number','',true)}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Tipologia e Classificação</div>
+      <div class="fields">
+        ${f('fr_tipologia','Tipologia','select','',true,['T0','T1','T2','T3','T4','T5','T5+'])}
+        ${f('fr_tipologia_fiscal','Tipologia fiscal','select','',false,['T0','T1','T2','T3','T4','T5','T5+'])}
+        ${f('fr_inercia','Inércia térmica','select','',true,[
+          'Fraca','Média','Forte'])}
+        ${f('fr_pisos','Nº de pisos da fração','number','')}
+        ${f('fr_situacao','Situação da fração','select','',false,[
+          'Isolada (exposição total)',
+          'Em banda (exposição lateral simples)',
+          'De gaveto (exposição em 2 fachadas)',
+          'Interior (exposição superior e inferior)',
+          'Rés-do-chão e cobertura (2 lados opostos)',
+          'Outro'])}
+      </div>
+      <div style="margin-top:14px">${tog('fr_gas','Possui rede de gás?',['Sim','Não'],'Não')}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Descrição Sucinta</div>
+      <div class="fields">
+        <div class="field full">
+          <label>Descrição sucinta da fração (máx. 2000 caracteres)</label>
+          <textarea id="fr_desc" oninput="D['fr_desc']=this.value" placeholder="Descreva as principais características da fração, materiais utilizados, estado de conservação, etc.">${D['fr_desc']||''}</textarea>
+        </div>
+      </div>
+    </div>`
+  },
+  {
+    id:'dimensional', title:'Levantamento Dimensional',
+    desc:'Tabela de divisões com áreas e pés-direitos.',
+    render:()=>{
+      if(!D.rooms) D.rooms=[{nome:'',area:'',pe:''}];
+      let rows = D.rooms.map((r,i)=>`
+        <tr>
+          <td>${i+1}</td>
+          <td><select onchange="D.rooms[${i}].nome=this.value" style="min-width:120px">
+            ${['','Sala','Sala de Estar','Sala de Jantar','Quarto','Quarto Principal','Quarto 1','Quarto 2','Quarto 3','Quarto 4','Cozinha','Copa','Casa de Banho','WC','Hall','Corredor','Arrumos','Garagem','Lavandaria','Varanda','Terraço','Escritório','Outro']
+              .map(o=>`<option value="${o}" ${r.nome===o?'selected':''}>${o||'— selecionar —'}</option>`).join('')}
+          </select></td>
+          <td><input type="number" value="${r.area}" step="0.01" min="0" onchange="D.rooms[${i}].area=this.value" placeholder="0.00"></td>
+          <td><input type="number" value="${r.pe}" step="0.01" min="0" onchange="D.rooms[${i}].pe=this.value" placeholder="0.00"></td>
+          <td style="text-align:right;color:var(--muted);font-size:12px">${r.area&&r.pe?(parseFloat(r.area)*parseFloat(r.pe)).toFixed(2):'—'}</td>
+          <td><button class="btn-del" onclick="delRoom(${i})">✕</button></td>
+        </tr>`).join('');
+      let totArea = D.rooms.reduce((s,r)=>s+(parseFloat(r.area)||0),0).toFixed(2);
+      let totVol = D.rooms.reduce((s,r)=>s+(parseFloat(r.area)||0)*(parseFloat(r.pe)||0),0).toFixed(2);
+      return `
+      <div class="card">
+        <div class="card-title">Tabela 1 — Divisões da Fração</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Divisão</th><th>Área (m²)</th><th>Pé-direito (m)</th><th>Volume (m³)</th><th></th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+            <tfoot><tr style="background:#f8f9fb;font-weight:500">
+              <td colspan="2" style="padding:8px;font-size:12px">TOTAL</td>
+              <td style="padding:8px;font-size:12px">${totArea}</td>
+              <td></td>
+              <td style="padding:8px;font-size:12px">${totVol}</td>
+              <td></td>
+            </tr></tfoot>
+          </table>
+        </div>
+        <button class="btn-add" onclick="addRoom()">+ Adicionar divisão</button>
+        <div class="hint" style="margin-top:10px">ℹ O total de área útil deve coincidir com a área útil de pavimento indicada nas características da fração.</div>
+      </div>`;
+    }
+  },
+  {
+    id:'envolvente', title:'Envolvente Exterior',
+    desc:'Soluções de paredes, coberturas e pavimentos em contacto com o exterior.',
+    render:()=>{
+      if(!D.walls) D.walls=[{id:'',tipo:'',orient:'',area:'',u:''}];
+      let rows = D.walls.map((w,i)=>`
+        <tr>
+          <td><input type="text" value="${w.id}" onchange="D.walls[${i}].id=this.value" placeholder="Ex: PE1"></td>
+          <td><select onchange="D.walls[${i}].tipo=this.value">
+            ${['','Parede exterior — solução corrente','Parede exterior — ponte térmica plana','Cobertura exterior — solução corrente','Cobertura exterior — PTP','Pavimento exterior','Parede enterrada','Pavimento em contacto com o solo','Parede em contacto com ENU','Cobertura em contacto com ENU']
+              .map(o=>`<option value="${o}" ${w.tipo===o?'selected':''}>${o||'— tipo —'}</option>`).join('')}
+          </select></td>
+          <td><select onchange="D.walls[${i}].orient=this.value">
+            ${['','N','NE','E','SE','S','SO','O','NO','H','—']
+              .map(o=>`<option value="${o}" ${w.orient===o?'selected':''}>${o||'—'}</option>`).join('')}
+          </select></td>
+          <td><input type="number" value="${w.area}" step="0.01" min="0" onchange="D.walls[${i}].area=this.value" placeholder="0.00"></td>
+          <td><input type="number" value="${w.u}" step="0.001" min="0" onchange="D.walls[${i}].u=this.value" placeholder="0.000"></td>
+          <td><button class="btn-del" onclick="delWall(${i})">✕</button></td>
+        </tr>`).join('');
+      return `
+      <div class="card">
+        <div class="card-title">Tabela 2 — Soluções da Envolvente Exterior</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>ID Solução</th><th>Tipo de Elemento</th><th>Orient.</th><th>Área (m²)</th><th>U (W/m²·°C)</th><th></th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <button class="btn-add" onclick="addWall()">+ Adicionar elemento</button>
+        <div class="hint" style="margin-top:10px">ℹ Para pontes térmicas planas (PTP), inserir como solução separada. O coeficiente U deve ser o valor da solução construtiva, determinado por tabela ou cálculo.</div>
+      </div>`;
+    }
+  },
+  {
+    id:'vãos', title:'Vãos Envidraçados',
+    desc:'Janelas, portas envidraçadas e claraboias da envolvente exterior.',
+    render:()=>{
+      if(!D.windows) D.windows=[{id:'',tipo:'',orient:'',area:'',u:'',g:''}];
+      let rows = D.windows.map((w,i)=>`
+        <tr>
+          <td><input type="text" value="${w.id}" onchange="D.windows[${i}].id=this.value" placeholder="Ex: VE1"></td>
+          <td><select onchange="D.windows[${i}].tipo=this.value">
+            ${['','Janela vertical','Porta envidraçada','Claraboia','Outro']
+              .map(o=>`<option value="${o}" ${w.tipo===o?'selected':''}>${o||'— tipo —'}</option>`).join('')}
+          </select></td>
+          <td><select onchange="D.windows[${i}].orient=this.value">
+            ${['N','NE','E','SE','S','SO','O','NO','H']
+              .map(o=>`<option value="${o}" ${w.orient===o?'selected':''}>${o}</option>`).join('')}
+          </select></td>
+          <td><input type="number" value="${w.area}" step="0.01" min="0" onchange="D.windows[${i}].area=this.value" placeholder="0.00"></td>
+          <td><input type="number" value="${w.u}" step="0.01" min="0" onchange="D.windows[${i}].u=this.value" placeholder="0.00"></td>
+          <td><input type="number" value="${w.g}" step="0.01" min="0" max="1" onchange="D.windows[${i}].g=this.value" placeholder="0.00"></td>
+          <td><button class="btn-del" onclick="delWindow(${i})">✕</button></td>
+        </tr>`).join('');
+      return `
+      <div class="card">
+        <div class="card-title">Tabela 3 — Vãos Envidraçados</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>ID</th><th>Tipo</th><th>Orient.</th><th>Área (m²)</th><th>Uw (W/m²·°C)</th><th>g⊥</th><th></th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+        <button class="btn-add" onclick="addWindow()">+ Adicionar vão</button>
+        <div class="hint" style="margin-top:10px">ℹ g⊥ é o fator solar do vidro (valores entre 0.2 e 0.9 consoante o tipo). Para vãos com proteções solares usar o g⊥,vi equivalente.</div>
+      </div>`;
+    }
+  },
+  {
+    id:'sis_tec', title:'Sistemas Técnicos',
+    desc:'Equipamentos de aquecimento, arrefecimento, AQS e ventilação.',
+    render:()=>`
+    <div class="card">
+      <div class="card-title">Sistema de Aquecimento Ambiente</div>
+      <div class="fields">
+        ${f('aq_tipo','Tipo de sistema','select','',false,[
+          'Sem sistema (aquecimento por defeito)',
+          'Esquentador / caldeira a gás natural',
+          'Caldeira a gasóleo',
+          'Bomba de calor — resistência elétrica',
+          'Bomba de calor — ar/ar',
+          'Bomba de calor — ar/água',
+          'Bomba de calor — geotérmica',
+          'Biomassa (pellets/lenha)',
+          'Termoacumulador elétrico',
+          'Solar térmico com backup',
+          'Outro'])}
+        ${f('aq_cop','COP ou EER do equipamento','number','','Ex: 3.5')}
+        ${f('aq_energia','Fonte de energia','select','',false,['Electricidade','Gás natural','Gás propano/butano','Gasóleo','Biomassa','Solar','Outro'])}
+        ${f('aq_emissor','Tipo de emissor','select','',false,['Convectores','Radiadores','Piso radiante','Ventiloconvectores','Splits / Unidades terminais','Outro'])}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Sistema de Arrefecimento Ambiente</div>
+      <div class="fields">
+        ${f('ar_tipo','Tipo de sistema','select','',false,[
+          'Sem sistema (arrefecimento por defeito)',
+          'Ar condicionado (split)',
+          'Bomba de calor ar/ar reversível',
+          'Bomba de calor ar/água reversível',
+          'Ventilação natural',
+          'Outro'])}
+        ${f('ar_eer','EER do equipamento','number','','Ex: 3.0')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Sistema de Águas Quentes Sanitárias (AQS)</div>
+      <div class="fields">
+        ${f('aqs_tipo','Tipo de sistema','select','',false,[
+          'Esquentador a gás natural',
+          'Caldeira a gás natural',
+          'Termoacumulador elétrico',
+          'Bomba de calor para AQS',
+          'Painel solar térmico + apoio elétrico',
+          'Painel solar térmico + apoio a gás',
+          'Outro'])}
+        ${f('aqs_ef','Eficiência do sistema (η)','number','','Ex: 0.90')}
+        ${f('aqs_energia','Fonte de energia','select','',false,['Electricidade','Gás natural','Gás propano/butano','Solar','Outro'])}
+        ${f('aqs_vol','Volume do depósito (litros), se aplicável','number','')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ventilação</div>
+      <div class="fields">
+        ${f('vent_tipo','Tipo de ventilação','select','',false,[
+          'Natural — aberturas de fachada',
+          'Natural — ventilação cruzada',
+          'Mecânica por extração',
+          'Mecânica por insuflação',
+          'Mecânica duplo fluxo (HRV/ERV)',
+          'Mista'])}
+        ${f('vent_rph','Taxa de renovação de ar (Rph, h⁻¹)','number','','Valor calculado pela ficha de ventilação')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Energias Renováveis (opcional)</div>
+      <div class="fields">
+        ${f('ren_solar_area','Área de coletores solares térmicos (m²)','number','')}
+        ${f('ren_pv_potencia','Potência instalada de painéis fotovoltaicos (kWp)','number','')}
+        ${f('ren_outro','Outro sistema renovável','text','','Ex: mini-hídrica, biomassa')}
+      </div>
+    </div>`
+  }
+];
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function f(id, label, type='text', placeholder='', required=false, options=[], fullWidth=false){
+  const val = D[id]||'';
+  const cls = `field${fullWidth?' full':''}`;
+  if(type==='select'){
+    const opts = options.map(o=>`<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('');
+    return `<div class="${cls}">
+      <label>${label}${required?'<span class="req">*</span>':''}</label>
+      <select id="${id}" onchange="D['${id}']=this.value"><option value="">— selecionar —</option>${opts}</select>
+    </div>`;
+  }
+  return `<div class="${cls}">
+    <label>${label}${required?'<span class="req">*</span>':''}</label>
+    <input type="${type}" id="${id}" value="${val}" placeholder="${placeholder}"
+      oninput="D['${id}']=this.value">
+  </div>`;
+}
+
+function tog(id, label, opts, def){
+  if(!D[id]) D[id]=def;
+  const btns = opts.map(o=>`<button class="tog-btn${D[id]===o?' on':''}" onclick="setTog('${id}','${o}',this)">${o}</button>`).join('');
+  return `<div><label style="display:block;margin-bottom:6px">${label}</label><div class="tog">${btns}</div></div>`;
+}
+
+function setTog(id, val, btn){
+  D[id]=val;
+  const parent = btn.closest('.tog');
+  parent.querySelectorAll('.tog-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ─── ROOMS / WALLS / WINDOWS ─────────────────────────────────────────────────
+function addRoom(){ D.rooms.push({nome:'',area:'',pe:''}); render(); }
+function delRoom(i){ D.rooms.splice(i,1); if(!D.rooms.length) D.rooms=[{nome:'',area:'',pe:''}]; render(); }
+function addWall(){ D.walls.push({id:'',tipo:'',orient:'',area:'',u:''}); render(); }
+function delWall(i){ D.walls.splice(i,1); if(!D.walls.length) D.walls=[{id:'',tipo:'',orient:'',area:'',u:''}]; render(); }
+function addWindow(){ D.windows.push({id:'',tipo:'',orient:'N',area:'',u:'',g:''}); render(); }
+function delWindow(i){ D.windows.splice(i,1); if(!D.windows.length) D.windows=[{id:'',tipo:'',orient:'N',area:'',u:'',g:''}]; render(); }
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function render(){
+  const sec = SECS[cur];
+  // Section content
+  document.getElementById('sectionContent').innerHTML = `
+    <div class="sec-head">
+      <h2>${sec.title}</h2>
+      <p>${sec.desc}</p>
+    </div>
+    ${sec.render()}
+  `;
+  // Restore input values (for non-table fields)
+  SECS[cur].render; // already done in sec.render()
+  // Sync existing values back to inputs
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(el.id && D[el.id]!==undefined && el.tagName!=='SELECT'){
+      if(el.type==='checkbox') el.checked=D[el.id]==='true';
+      else if(el.tagName==='TEXTAREA') el.value=D[el.id];
+      else el.value=D[el.id];
+    }
+  });
+  // Update nav buttons
+  document.getElementById('btnPrev').style.visibility = cur===0?'hidden':'visible';
+  document.getElementById('btnNext').textContent = cur===SECS.length-1?'Concluir ✓':'Próximo →';
+  document.getElementById('btnNext').className = `btn ${cur===SECS.length-1?'btn-finish':'btn-next'}`;
+  document.getElementById('stepInfo').textContent = `${cur+1} de ${SECS.length}`;
+  // Sidebar
+  let nav='';
+  SECS.forEach((s,i)=>{
+    const done = i<cur;
+    nav+=`<div class="nav-item${i===cur?' active':''}${done?' done':''}" onclick="goTo(${i})">
+      <div class="nav-dot">${done?'✓':(i+1)}</div>
+      <span>${s.title}</span>
+    </div>`;
+  });
+  document.getElementById('sidebarNav').innerHTML=nav;
+  // Progress
+  const pct = Math.round((cur/(SECS.length-1))*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progPct').textContent=pct+'%';
+}
+
+function goTo(i){ cur=i; render(); scrollTo(0,0); }
+function prevSection(){ if(cur>0){cur--;render();scrollTo(0,0);} }
+function nextSection(){
+  if(cur<SECS.length-1){cur++;render();scrollTo(0,0);}
+  else showXML();
+}
+
+// ─── AI ASSISTANT ────────────────────────────────────────────────────────────
+function toggleAI(){
+  aiOpen=!aiOpen;
+  document.getElementById('aiWrap').className=aiOpen?'ai-wrap open':'ai-wrap';
+  document.getElementById('aiToggle').className=aiOpen?'hdr-btn btn-ai-toggle on':'hdr-btn btn-ai-toggle';
+}
+
+const aiHistory=[];
+
+async function sendAI(){
+  const inp=document.getElementById('aiInput');
+  const msg=inp.value.trim();
+  if(!msg) return;
+  inp.value='';
+  appendMsg('user',msg);
+  aiHistory.push({role:'user',content:msg});
+  const sendBtn=document.getElementById('aiSend');
+  sendBtn.disabled=true;
+  const loadId='load_'+Date.now();
+  appendMsg('ai','A pensar...','loading',loadId);
+  try{
+    const currentSec=SECS[cur].title;
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`És um especialista em certificação energética de edifícios de habitação em Portugal, com profundo conhecimento do SCE (Sistema de Certificação Energética), REH (Regulamento de Desempenho Energético dos Edifícios de Habitação), e da FCHABXML v1.13 — a folha de cálculo oficial aprovada pela ADENE de acordo com o Decreto-Lei n.º 101-D/2020.
+        
+O utilizador está a preencher o formulário de certificação. Secção atual: "${currentSec}".
+
+Responde sempre em português europeu (PT-PT). Sê conciso, preciso e técnico mas acessível. Se for uma questão técnica sobre regulamento, cita o artigo relevante do REH/RCCTE se aplicável.`,
+        messages:aiHistory
+      })
+    });
+    const data=await resp.json();
+    const reply=data.content?.[0]?.text||'Não foi possível obter resposta.';
+    aiHistory.push({role:'assistant',content:reply});
+    document.getElementById(loadId)?.remove();
+    appendMsg('ai',reply);
+  }catch(e){
+    document.getElementById(loadId)?.remove();
+    appendMsg('ai','Erro ao contactar o assistente. Verifique a ligação.');
+  }
+  sendBtn.disabled=false;
+}
+
+function appendMsg(role,text,extra='',id=''){
+  const msgs=document.getElementById('aiMsgs');
+  const div=document.createElement('div');
+  div.className=`msg ${role} ${extra}`;
+  if(id) div.id=id;
+  div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// ─── XML EXPORT ──────────────────────────────────────────────────────────────
+function showXML(){
+  const xml=generateXML();
+  document.getElementById('xmlContent').textContent=xml;
+  document.getElementById('xmlModal').style.display='flex';
+}
+
+function copyXML(){
+  navigator.clipboard.writeText(document.getElementById('xmlContent').textContent)
+    .then(()=>{const b=document.querySelector('.btn-copy');const t=b.textContent;b.textContent='Copiado ✓';setTimeout(()=>b.textContent=t,2000);})
+    .catch(()=>alert('Selecione o texto e copie manualmente.'));
+}
+
+function downloadXML(){
+  const xml=document.getElementById('xmlContent').textContent;
+  const a=document.createElement('a');
+  a.href='data:text/xml;charset=utf-8,'+encodeURIComponent(xml);
+  a.download='FCHABXML_v1_13.xml';
+  a.click();
+}
+
+function esc(v){ return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function x(tag,val,attr=''){ return val?`\n  <${tag}${attr}>${esc(val)}</${tag}>`:`\n  <${tag}/>` }
+
+function generateXML(){
+  const now=new Date().toISOString().split('T')[0];
+  const rooms=(D.rooms||[]).filter(r=>r.nome).map(r=>`
+    <Divisao>
+      <Nome>${esc(r.nome)}</Nome>
+      <Area>${r.area||0}</Area>
+      <PeDireito>${r.pe||0}</PeDireito>
+      <Volume>${((r.area||0)*(r.pe||0)).toFixed(2)}</Volume>
+    </Divisao>`).join('');
+  const walls=(D.walls||[]).filter(w=>w.tipo).map(w=>`
+    <ElementoOpaco>
+      <Identificacao>${esc(w.id)}</Identificacao>
+      <Tipo>${esc(w.tipo)}</Tipo>
+      <Orientacao>${esc(w.orient)}</Orientacao>
+      <Area>${w.area||0}</Area>
+      <CoeficienteU>${w.u||0}</CoeficienteU>
+    </ElementoOpaco>`).join('');
+  const wins=(D.windows||[]).filter(w=>w.tipo).map(w=>`
+    <VaoEnvidracado>
+      <Identificacao>${esc(w.id)}</Identificacao>
+      <Tipo>${esc(w.tipo)}</Tipo>
+      <Orientacao>${esc(w.orient)}</Orientacao>
+      <Area>${w.area||0}</Area>
+      <CoeficienteU>${w.u||0}</CoeficienteU>
+      <FatorSolar>${w.g||0}</FatorSolar>
+    </VaoEnvidracado>`).join('');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!-- FCHABXML v1.13 — Gerado por Assistente SCE em ${now} -->
+<!-- Decreto-Lei n.º 101-D/2020 de 7 de dezembro -->
+<FCHABXML versao="1.13" data="${now}">
+
+  <!-- ══ 1. PERITO QUALIFICADO ══ -->
+  <PeritoQualificado>
+    <Nome>${esc(D.perito_nome)}</Nome>
+    <NumeroUtilizadorADENE>${esc(D.perito_num)}</NumeroUtilizadorADENE>
+    <NIF>${esc(D.perito_nif)}</NIF>
+    <Email>${esc(D.perito_email)}</Email>
+    <Telefone>${esc(D.perito_tel)}</Telefone>
+    <OrdemProfissional>${esc(D.perito_ordem)}</OrdemProfissional>
+    <NumeroMembroOrdem>${esc(D.perito_num_ordem)}</NumeroMembroOrdem>
+    <Empresa>${esc(D.perito_empresa)}</Empresa>
+  </PeritoQualificado>
+
+  <!-- ══ 2. NATUREZA DA EMISSÃO ══ -->
+  <NaturezaEmissao>
+    <DataInicioLicenciamento>${esc(D.em_data_lic)}</DataInicioLicenciamento>
+    <TipoCertificado>${esc(D.em_tipo)}</TipoCertificado>
+    <ContextoCertificado>${esc(D.em_contexto)}</ContextoCertificado>
+    <MotivoEmissao>${esc(D.em_motivo)}</MotivoEmissao>
+    <DefinicaoEnquadramento>${esc(D.em_enquadramento)}</DefinicaoEnquadramento>
+    <CodigoCEAnterior>${esc(D.em_ce_anterior)}</CodigoCEAnterior>
+  </NaturezaEmissao>
+
+  <!-- ══ 3. IDENTIFICAÇÃO GEOGRÁFICA ══ -->
+  <IdentificacaoGeografica>
+    <CodigoPostal>${esc(D.geo_cp)}${D.geo_cp_ext?'-'+esc(D.geo_cp_ext):''}</CodigoPostal>
+    <Concelho>${esc(D.geo_concelho)}</Concelho>
+    <Arteria>${esc(D.geo_arteria)}</Arteria>
+    <NumeroPorta>${esc(D.geo_porta)}</NumeroPorta>
+    <Alojamento>${esc(D.geo_aloj)}</Alojamento>
+    <Latitude>${esc(D.geo_lat)}</Latitude>
+    <Longitude>${esc(D.geo_lon)}</Longitude>
+  </IdentificacaoGeografica>
+
+  <!-- ══ 4. IDENTIFICAÇÃO DO IMÓVEL ══ -->
+  <IdentificacaoImovel>
+    <TipoImovel>${esc(D.im_tipo)}</TipoImovel>
+    <TipoFracao>${esc(D.im_tipo_fracao)}</TipoFracao>
+    <NomeEmpreendimento>${esc(D.im_nome)}</NomeEmpreendimento>
+    <OcupadoPorEntidadePublica>${esc(D.im_entidade_pub||'Não')}</OcupadoPorEntidadePublica>
+    <HabitacaoSocial>${esc(D.im_hab_social||'Não')}</HabitacaoSocial>
+  </IdentificacaoImovel>
+
+  <!-- ══ 5. IDENTIFICAÇÃO REGISTRAL ══ -->
+  <IdentificacaoRegistral>
+    <ConservatoriaOmissa>${esc(D.reg_omissa||'Sim')}</ConservatoriaOmissa>
+    <ConservatoriaUnica>${esc(D.reg_unica||'Não')}</ConservatoriaUnica>
+    <NumeroConservatoria>${esc(D.reg_num_conserv)}</NumeroConservatoria>
+    <ConservatoriaRegistoPredialDe>${esc(D.reg_conserv)}</ConservatoriaRegistoPredialDe>
+    <SobNumero>${esc(D.reg_sob_num)}</SobNumero>
+  </IdentificacaoRegistral>
+
+  <!-- ══ 6. IDENTIFICAÇÃO FISCAL ══ -->
+  <IdentificacaoFiscal>
+    <Freguesia>${esc(D.fis_freguesia)}</Freguesia>
+    <CodigoFreguesia>${esc(D.fis_cod_freg)}</CodigoFreguesia>
+    <NumeroArtigoMatricial>${esc(D.fis_artigo)}</NumeroArtigoMatricial>
+    <Fracao>${esc(D.fis_fracao)}</Fracao>
+  </IdentificacaoFiscal>
+
+  <!-- ══ 7. IDENTIFICAÇÃO MUNICIPAL ══ -->
+  <IdentificacaoMunicipal>
+    <NumeroProcessoMunicipal>${esc(D.mun_proc_num)}</NumeroProcessoMunicipal>
+    <DataRegistoProcesso>${esc(D.mun_proc_data)}</DataRegistoProcesso>
+    <NumeroAlvara>${esc(D.mun_alv_num)}</NumeroAlvara>
+    <DataAlvara>${esc(D.mun_alv_data)}</DataAlvara>
+  </IdentificacaoMunicipal>
+
+  <!-- ══ 8. PROPRIETÁRIO ══ -->
+  <Proprietario>
+    <Nome>${esc(D.prop_nome)}</Nome>
+    <NIF>${esc(D.prop_nif)}</NIF>
+    <Estrangeiro>${esc(D.prop_estrangeiro||'Não')}</Estrangeiro>
+    <Arteria>${esc(D.prop_arteria)}</Arteria>
+    <CodigoPostal>${esc(D.prop_cp)}${D.prop_cp_ext?'-'+esc(D.prop_cp_ext):''}</CodigoPostal>
+    <NumeroPorta>${esc(D.prop_porta)}</NumeroPorta>
+    <Telefone>${esc(D.prop_tel)}</Telefone>
+    <Email>${esc(D.prop_email)}</Email>
+  </Proprietario>
+
+  <!-- ══ 9. TÉCNICOS ══ -->
+  <TecnicoResponsavelProjeto>
+    <Nome>${esc(D.tproj_nome)}</Nome>
+    <OrdemProfissional>${esc(D.tproj_ordem)}</OrdemProfissional>
+    <NumeroMembro>${esc(D.tproj_num)}</NumeroMembro>
+    <Empresa>${esc(D.tproj_empresa)}</Empresa>
+  </TecnicoResponsavelProjeto>
+  <TecnicoResponsavelObra>
+    <Nome>${esc(D.tobra_nome)}</Nome>
+    <OrdemProfissional>${esc(D.tobra_ordem)}</OrdemProfissional>
+    <NumeroMembro>${esc(D.tobra_num)}</NumeroMembro>
+    <Empresa>${esc(D.tobra_empresa)}</Empresa>
+  </TecnicoResponsavelObra>
+
+  <!-- ══ 10. VISITA ══ -->
+  <Visita>
+    <Data>${esc(D.vis_data)}</Data>
+    <HoraInicio>${esc(D.vis_hi)}</HoraInicio>
+    <HoraFim>${esc(D.vis_hf)}</HoraFim>
+    <IDDeclaracaoVisita>${esc(D.vis_id)}</IDDeclaracaoVisita>
+    <PeritoAcompanhado>${esc(D.vis_acomp||'Não')}</PeritoAcompanhado>
+  </Visita>
+
+  <!-- ══ 11. CARACTERÍSTICAS DO EDIFÍCIO ══ -->
+  <CaracteristicasEdificio>
+    <Altitude>${esc(D.ed_alt)}</Altitude>
+    <DistanciaCosta>${esc(D.ed_dist_costa)}</DistanciaCosta>
+    <EdificioSituado>${esc(D.ed_situacao)}</EdificioSituado>
+    <AnoConstrucaoConhecido>${esc(D.ed_ano_conh||'Não')}</AnoConstrucaoConhecido>
+    <AnoConstrucao>${esc(D.ed_ano)}</AnoConstrucao>
+    <PeriodoConstrucao>${esc(D.ed_periodo)}</PeriodoConstrucao>
+    <TipoUtilizacao>${esc(D.ed_utilizacao)}</TipoUtilizacao>
+    <NumeroTotalPisos>${esc(D.ed_pisos)}</NumeroTotalPisos>
+    <PossuiElevador>${esc(D.ed_elevador||'Não')}</PossuiElevador>
+    <PontoCargaEletrico>${esc(D.ed_carregamento||'Não')}</PontoCargaEletrico>
+    <TipoPontoCarga>${esc(D.ed_tipo_carregamento)}</TipoPontoCarga>
+  </CaracteristicasEdificio>
+
+  <!-- ══ 12. CARACTERÍSTICAS DA FRAÇÃO ══ -->
+  <CaracteristicasFracao>
+    <AreaUtilPavimento>${esc(D.fr_area)}</AreaUtilPavimento>
+    <PeDireitoMedioPonderado>${esc(D.fr_pe_direito)}</PeDireitoMedioPonderado>
+    <Tipologia>${esc(D.fr_tipologia)}</Tipologia>
+    <TipologiaFiscal>${esc(D.fr_tipologia_fiscal)}</TipologiaFiscal>
+    <InerciaTermica>${esc(D.fr_inercia)}</InerciaTermica>
+    <NumeroAndares>${esc(D.fr_pisos)}</NumeroAndares>
+    <SituacaoFracao>${esc(D.fr_situacao)}</SituacaoFracao>
+    <PossuiRedeGas>${esc(D.fr_gas||'Não')}</PossuiRedeGas>
+    <DescricaoSucinta><![CDATA[${D.fr_desc||''}]]></DescricaoSucinta>
+  </CaracteristicasFracao>
+
+  <!-- ══ 13. LEVANTAMENTO DIMENSIONAL ══ -->
+  <LevamentoDimensional>
+    <TotalAreaUtil>${(D.rooms||[]).reduce((s,r)=>s+(parseFloat(r.area)||0),0).toFixed(2)}</TotalAreaUtil>
+    <Divisoes>${rooms}
+    </Divisoes>
+  </LevamentoDimensional>
+
+  <!-- ══ 14. ENVOLVENTE ══ -->
+  <EnvolventeExterior>
+    <ElementosOpacos>${walls}
+    </ElementosOpacos>
+    <VaosEnvidracados>${wins}
+    </VaosEnvidracados>
+  </EnvolventeExterior>
+
+  <!-- ══ 15. SISTEMAS TÉCNICOS ══ -->
+  <SistemasTecnicos>
+    <Aquecimento>
+      <Tipo>${esc(D.aq_tipo)}</Tipo>
+      <COP>${esc(D.aq_cop)}</COP>
+      <FonteEnergia>${esc(D.aq_energia)}</FonteEnergia>
+      <TipoEmissor>${esc(D.aq_emissor)}</TipoEmissor>
+    </Aquecimento>
+    <Arrefecimento>
+      <Tipo>${esc(D.ar_tipo)}</Tipo>
+      <EER>${esc(D.ar_eer)}</EER>
+    </Arrefecimento>
+    <AQS>
+      <Tipo>${esc(D.aqs_tipo)}</Tipo>
+      <Eficiencia>${esc(D.aqs_ef)}</Eficiencia>
+      <FonteEnergia>${esc(D.aqs_energia)}</FonteEnergia>
+      <VolumeDeposito>${esc(D.aqs_vol)}</VolumeDeposito>
+    </AQS>
+    <Ventilacao>
+      <Tipo>${esc(D.vent_tipo)}</Tipo>
+      <TaxaRenovacaoAr>${esc(D.vent_rph)}</TaxaRenovacaoAr>
+    </Ventilacao>
+    <EnergiaRenovavel>
+      <AreaColectoresSolares>${esc(D.ren_solar_area)}</AreaColectoresSolares>
+      <PotenciaFotovoltaica>${esc(D.ren_pv_potencia)}</PotenciaFotovoltaica>
+      <OutroSistema>${esc(D.ren_outro)}</OutroSistema>
+    </EnergiaRenovavel>
+  </SistemasTecnicos>
+
+</FCHABXML>`;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
